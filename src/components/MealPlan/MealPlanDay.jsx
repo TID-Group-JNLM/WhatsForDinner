@@ -44,16 +44,21 @@ export default function MealPlanDay({
           direction="row"
           spacing={1}
           useFlexGap
-          sx={{ flexWrap: "wrap", listStyle: "none", p: 0, m: 0 }}
+          sx={{
+            flexWrap: "nowrap",
+            overflowX: "auto",
+            listStyle: "none",
+            p: 0,
+            m: 0,
+            pb: 1,
+            scrollSnapType: "x mandatory",
+            "& > li": {
+              flexShrink: 0,
+              scrollSnapAlign: "start",
+              display: "flex",
+            },
+          }}
         >
-          {entries.map((entry) => (
-            <Box component="li" key={entry.id} sx={{ width: 122 }}>
-              <DishCard
-                dish={entry.dish}
-                onRemove={isParent ? () => onRemove(entry.id) : undefined}
-              />
-            </Box>
-          ))}
           {suggestions.map((suggestion) => (
             <Box component="li" key={suggestion.id} sx={{ width: 122 }}>
               <SuggestionCard
@@ -62,6 +67,14 @@ export default function MealPlanDay({
                   isParent ? () => setReviewedSuggestion(suggestion) : undefined
                 }
                 statusLabel={isParent ? "Tap to review" : "Pending"}
+              />
+            </Box>
+          ))}
+          {entries.map((entry) => (
+            <Box component="li" key={entry.id} sx={{ width: 122 }}>
+              <DishCard
+                dish={entry.dish}
+                onRemove={isParent ? () => onRemove(entry.id) : undefined}
               />
             </Box>
           ))}

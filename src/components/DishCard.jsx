@@ -61,9 +61,15 @@ export default function DishCard({
       }}
     >
       {onClick ? (
-        <CardActionArea onClick={onClick}>{content}</CardActionArea>
+        <CardActionArea onClick={onClick} sx={{ height: "100%" }}>
+          {content}
+        </CardActionArea>
       ) : (
-        <CardActionArea component={Link} to={`/dishes/${dish.id}`}>
+        <CardActionArea
+          component={Link}
+          to={`/dishes/${dish.id}`}
+          sx={{ height: "100%" }}
+        >
           {content}
         </CardActionArea>
       )}

@@ -11,9 +11,10 @@ import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PeopleIcon from "@mui/icons-material/People";
 
 // Same icons as in the Figma wireframe (icon/home, icon/cart, icon/dish, icon/group)
+// Labels are short so each one fits on one line on a 375px wide phone
 const links = [
   { label: "Meal Plan", path: "/mealplan", Icon: HomeIcon },
-  { label: "Shopping List", path: "/shopping", Icon: ShoppingCartIcon },
+  { label: "Shopping", path: "/shopping", Icon: ShoppingCartIcon },
   { label: "Dishes", path: "/dishes", Icon: RestaurantMenuIcon },
   { label: "My Family", path: "/family-management", Icon: PeopleIcon },
 ];

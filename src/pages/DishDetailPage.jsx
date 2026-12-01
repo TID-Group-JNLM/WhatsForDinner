@@ -28,6 +28,8 @@ function BackButton() {
     }
   }
 
+  //aria-label because the button only has an icon, so screen readers need a text
+  //position absolute places it on top of the image (the parent Box is relative)
   return (
     <IconButton
       aria-label="Go back"
@@ -38,6 +40,7 @@ function BackButton() {
         left: 16,
         bgcolor: "background.paper",
         boxShadow: 1,
+        //a light grey on hover, so the white button still shows feedback
         "&:hover": { bgcolor: "grey.100" },
       }}
     >
@@ -79,6 +82,7 @@ export default function DishDetailPage() {
             src={dish.imageUrl}
             alt=""
             sx={{
+              //display block removes the small gap under inline images
               display: "block",
               width: "100%",
               aspectRatio: "4 / 3",

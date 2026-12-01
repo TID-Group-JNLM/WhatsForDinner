@@ -25,11 +25,14 @@ const groups = [
   },
 ];
 
+//the choices in the role menu: value is saved in Back4App, label is what the user sees
 const roleOptions = [
   { value: "parent", label: "Parent" },
   { value: "child", label: "Child" },
 ];
 
+//avatar and name of one member. A separate component, because it is used both
+//inside the clickable button (parents) and the plain version (children)
 function MemberInfo({ member, isMe }) {
   return (
     <>
@@ -57,6 +60,7 @@ export default function FamilyMemberList({
   const [menuMember, setMenuMember] = useState(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
 
+  //the menu opens next to the avatar that was clicked
   function openMenu(event, member) {
     setMenuAnchor(event.currentTarget);
     setMenuMember(member);
@@ -67,6 +71,8 @@ export default function FamilyMemberList({
     setMenuMember(null);
   }
 
+  //the member is saved before closeMenu sets menuMember back to null
+  //nothing is sent to the server if the same role is picked again
   function handlePick(role) {
     const member = menuMember;
     closeMenu();
@@ -117,6 +123,7 @@ export default function FamilyMemberList({
                     sx={{ alignItems: "center", width: 64 }}
                   >
                     {isClickable ? (
+                      //ButtonBase makes the avatar and name clickable and keyboard accessible, without the look of a button
                       <ButtonBase
                         onClick={(event) => openMenu(event, member)}
                         aria-label={`Change role of ${member.name}`}
@@ -126,6 +133,7 @@ export default function FamilyMemberList({
                           gap: 0.75,
                           width: "100%",
                           borderRadius: 1,
+                          //a bit of padding for the click and focus area, the negative margin keeps the layout the same
                           p: 0.5,
                           m: -0.5,
                         }}
@@ -145,6 +153,7 @@ export default function FamilyMemberList({
         );
       })}
 
+      {/* one menu for the whole list, it is open while menuAnchor is set */}
       <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
         {menuMember && (
           <Typography
@@ -155,6 +164,7 @@ export default function FamilyMemberList({
           </Typography>
         )}
         {roleOptions.map((option) => {
+          //the current role gets a check mark
           const isCurrent = menuMember?.role === option.value;
           return (
             <MenuItem

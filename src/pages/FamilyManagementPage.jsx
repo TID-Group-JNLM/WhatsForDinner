@@ -19,6 +19,7 @@ export default function FamilyManagementPage() {
   const [family, setFamily] = useState(null);
   const [members, setMembers] = useState([]);
   const [status, setStatus] = useState("loading");
+  //message from the server when a role could not be changed (e.g. the last parent)
   const [roleError, setRoleError] = useState("");
 
   //family and members are loaded at the same time
@@ -34,6 +35,7 @@ export default function FamilyManagementPage() {
 
   //keeps the list on the page in sync after a role was changed
   function updateRole(memberId, role) {
+    //the function form of setMembers always uses the newest list
     setMembers((current) =>
       current.map((member) =>
         member.id === memberId ? { ...member, role } : member,
@@ -45,6 +47,7 @@ export default function FamilyManagementPage() {
   async function handleMemberRoleChange(memberId, role) {
     setRoleError("");
     try {
+      //the page is only updated after the server has saved the new role
       await changeMemberRole(memberId, role);
       updateRole(memberId, role);
     } catch (error) {
@@ -78,6 +81,7 @@ export default function FamilyManagementPage() {
       <FamilyMemberList
         members={members}
         myId={myId}
+        //only parents can change the role of others, children only see the avatars
         canChangeRoles={me.role === "parent"}
         onChangeRole={handleMemberRoleChange}
       />

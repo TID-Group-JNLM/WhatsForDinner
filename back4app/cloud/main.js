@@ -30,6 +30,7 @@ Parse.Cloud.define(
   { requireUser: true },
 );
 
+//the only roles the app knows, anything else is refused
 const ROLES = ["parent", "child"];
 
 //lets a parent change the role of another member of their own family
@@ -37,12 +38,14 @@ const ROLES = ["parent", "child"];
 Parse.Cloud.define(
   "changeMemberRole",
   async (request) => {
+    //params come from Parse.Cloud.run in familyService.js, request.user is the logged in user who asks
     const { memberId, role } = request.params;
     const requester = request.user;
 
     if (!ROLES.includes(role)) {
       throw new Parse.Error(Parse.Error.INVALID_VALUE, "Unknown role");
     }
+    //checked here on the server too, the page only hides the menu for children
     if (requester.get("role") !== "parent") {
       throw new Parse.Error(
         Parse.Error.OPERATION_FORBIDDEN,
@@ -58,6 +61,7 @@ Parse.Cloud.define(
       );
     }
 
+    //master key, because _User rows of other users are private
     const member = await new Parse.Query(Parse.User).get(memberId, {
       useMasterKey: true,
     });
@@ -83,9 +87,11 @@ Parse.Cloud.define(
       }
     }
 
+    //everything is ok, so the role is saved (master key again, because it is not our own row)
     member.set("role", role);
     await member.save(null, { useMasterKey: true });
 
+    //the page uses this to update the member in its list
     return { id: member.id, role };
   },
   { requireUser: true },

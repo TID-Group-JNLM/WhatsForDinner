@@ -29,3 +29,64 @@ Parse.Cloud.define(
   },
   { requireUser: true },
 );
+
+const ROLES = ["parent", "child"];
+
+//lets a parent change the role of another member of their own family
+//the browser cannot do this itself, because a user can only save their own _User row
+Parse.Cloud.define(
+  "changeMemberRole",
+  async (request) => {
+    const { memberId, role } = request.params;
+    const requester = request.user;
+
+    if (!ROLES.includes(role)) {
+      throw new Parse.Error(Parse.Error.INVALID_VALUE, "Unknown role");
+    }
+    if (requester.get("role") !== "parent") {
+      throw new Parse.Error(
+        Parse.Error.OPERATION_FORBIDDEN,
+        "Only parents can change roles",
+      );
+    }
+
+    const family = requester.get("family");
+    if (!family) {
+      throw new Parse.Error(
+        Parse.Error.OBJECT_NOT_FOUND,
+        "You are not in a family",
+      );
+    }
+
+    const member = await new Parse.Query(Parse.User).get(memberId, {
+      useMasterKey: true,
+    });
+    //the member must be in the same family as the parent who asks
+    if (!member.get("family") || member.get("family").id !== family.id) {
+      throw new Parse.Error(
+        Parse.Error.OPERATION_FORBIDDEN,
+        "This person is not in your family",
+      );
+    }
+
+    //a family always needs at least one parent, otherwise nobody can edit the meal plan
+    if (member.get("role") === "parent" && role === "child") {
+      const parentCount = await new Parse.Query(Parse.User)
+        .equalTo("family", family)
+        .equalTo("role", "parent")
+        .count({ useMasterKey: true });
+      if (parentCount <= 1) {
+        throw new Parse.Error(
+          Parse.Error.OPERATION_FORBIDDEN,
+          "The family needs at least one parent",
+        );
+      }
+    }
+
+    member.set("role", role);
+    await member.save(null, { useMasterKey: true });
+
+    return { id: member.id, role };
+  },
+  { requireUser: true },
+);

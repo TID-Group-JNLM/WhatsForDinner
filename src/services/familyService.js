@@ -66,6 +66,12 @@ export async function changeOwnRole(role) {
   await user.save();
 }
 
+//a parent changes the role of another member. This runs in Cloud Code (back4app/cloud/main.js),
+//because the browser can only save the logged in user's own _User row
+export function changeMemberRole(memberId, role) {
+  return Parse.Cloud.run("changeMemberRole", { memberId, role });
+}
+
 export async function joinFamily(inviteCode) {
   const family = await findFamilyByInviteCode(inviteCode);
   if (!family) {

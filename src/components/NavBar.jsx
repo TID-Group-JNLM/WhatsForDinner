@@ -19,9 +19,11 @@ const links = [
 ];
 
 // The icon sits in a pill that gets a light green background when the link is active
+// Icon is the MUI icon component from the links array, so it is written with a capital letter
 function NavIcon({ Icon }) {
   return (
     <Box
+      //the class name lets NavBar colour the pill only for the selected link (see "&.Mui-selected" below)
       className="nav-icon-pill"
       sx={{
         display: "flex",
@@ -30,6 +32,7 @@ function NavIcon({ Icon }) {
         width: 56,
         height: 28,
         mb: 0.5,
+        //a very big radius makes the box fully round at the ends (a pill shape)
         borderRadius: 999,
         transition: "background-color 150ms",
       }}
@@ -57,6 +60,7 @@ export default function NavBar() {
         zIndex: "appBar",
       }}
     >
+      {/* 64px high to fit the pill and the label, AppLayout leaves the same space for it */}
       <BottomNavigation value={pathname} showLabels sx={{ height: 64 }}>
         {links.map((link) => (
           <BottomNavigationAction
@@ -66,6 +70,7 @@ export default function NavBar() {
             icon={<NavIcon Icon={link.Icon} />}
             component={NavLink}
             to={link.path}
+            //grey when not selected, dark green with a green pill and bold label when selected (Figma "Nav item")
             sx={{
               color: "text.secondary",
               "&.Mui-selected": { color: "primary.dark" },

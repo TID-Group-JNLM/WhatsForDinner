@@ -47,6 +47,7 @@ export default function FamilyManagementPage() {
   //should not happen, since getFamilyMembers always includes the logged in user
   if (!me) return <p>Could not load the family members.</p>;
 
+  //the logged in user is always in members, so more than 1 means someone else has joined
   const hasOtherMembers = members.length > 1;
 
   return (
@@ -54,6 +55,7 @@ export default function FamilyManagementPage() {
       <Typography variant="h5" component="h1">
         {family.familyName}
       </Typography>
+      {/* the card for the logged in user, then everyone grouped by role, then the invite code */}
       <MyRole me={me} onRoleChange={handleRoleChange} />
       <FamilyMemberList members={members} myId={myId} />
       {!hasOtherMembers && (

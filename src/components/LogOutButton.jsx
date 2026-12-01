@@ -22,6 +22,7 @@ export default function LogOutButton() {
 
   return (
     <>
+      {/* outlined and red, so it is visible but does not look like the main action of the page */}
       <Button
         variant="outlined"
         color="error"

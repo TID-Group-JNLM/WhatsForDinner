@@ -4,8 +4,10 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 //shows the invite code in a light green box, like the "Invite a member" wireframe
 export default function InviteCode({ code }) {
+  //true after the code was copied, so the button can say "Copied!"
   const [copied, setCopied] = useState(false);
 
+  //copies the code to the clipboard, so it can be pasted in a message to the family
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(code);
@@ -33,6 +35,7 @@ export default function InviteCode({ code }) {
             textAlign: "center",
           }}
         >
+          {/* monospace and extra spacing make each character easy to read and type */}
           <Typography
             sx={{
               fontFamily: "monospace",

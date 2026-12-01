@@ -1,6 +1,7 @@
 import { Stack, Typography } from "@mui/material";
 import MemberAvatar from "./MemberAvatar.jsx";
 
+//the two groups on the page, in this order. role must match the role saved in Back4App
 const groups = [
   {
     role: "parent",
@@ -22,6 +23,7 @@ export default function FamilyMemberList({ members, myId }) {
         const groupMembers = members.filter(
           (member) => member.role === group.role,
         );
+        //a group without members is not shown at all
         if (groupMembers.length === 0) return null;
 
         return (
@@ -32,6 +34,7 @@ export default function FamilyMemberList({ members, myId }) {
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {group.description}
             </Typography>
+            {/* a list of avatars next to each other, they go to a new line when there is no more room */}
             <Stack
               component="ul"
               direction="row"
@@ -43,6 +46,7 @@ export default function FamilyMemberList({ members, myId }) {
                   key={member.id}
                   component="li"
                   spacing={0.75}
+                  //same width as the avatar, so long names are cut instead of moving the others
                   sx={{ alignItems: "center", width: 64 }}
                 >
                   <MemberAvatar name={member.name} role={member.role} />

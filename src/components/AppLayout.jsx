@@ -9,9 +9,9 @@ export default function AppLayout() {
       <Box
         component="main"
         sx={{
-          // Room for the fixed nav bar (56px high), so it doesn't cover the page.
-          pb: { xs: "56px", md: 0 },
-          pt: { xs: 0, md: "56px" },
+          // Room for the fixed nav bar (64px high), so it doesn't cover the page.
+          pb: { xs: "64px", md: 0 },
+          pt: { xs: 0, md: "64px" },
         }}
       >
         <Container maxWidth="sm" sx={{ py: 2 }}>

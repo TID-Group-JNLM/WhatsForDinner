@@ -189,10 +189,14 @@ Parse.Cloud.define(
 //runs before every save of a _User row, also the ones the browser makes
 //the browser may not change "family" itself, otherwise a user could save any family id
 //on their own row and join that family without the invite code.
-//createFamily and joinFamily above use the master key, so request.master is true for them
+//createFamily and joinFamily above use the master key, so request.master is true for them.
+//We compare the family before and after the save. dirty("family") can't be used,
+//because Parse says every field is changed on a new user, so it blocked every sign-up
 Parse.Cloud.beforeSave(Parse.User, (request) => {
   if (request.master) return;
-  if (request.object.dirty("family")) {
+  const familyBefore = request.original?.get("family")?.id;
+  const familyAfter = request.object.get("family")?.id;
+  if (familyBefore !== familyAfter) {
     throw new Parse.Error(
       Parse.Error.OPERATION_FORBIDDEN,
       "Use createFamily or joinFamily to set the family",

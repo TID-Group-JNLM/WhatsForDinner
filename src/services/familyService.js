@@ -10,44 +10,21 @@ function toFamily(family) {
   };
 }
 
-// O, 0, I and 1 are left out because they are easy to mix up when typing the code
-function createInviteCode() {
-  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i++) {
-    const randomIndex = Math.floor(Math.random() * characters.length);
-    code += characters[randomIndex];
-  }
-  return code;
+//Cloud Code (back4app/cloud/main.js) has saved a new family and role on the user's row on the server.
+//fetch gets them into the user Parse remembers in the browser, which getCurrentUser reads
+async function refreshCurrentUser() {
+  await Parse.User.current().fetch();
 }
 
-function findFamilyByInviteCode(inviteCode) {
-  return new Parse.Query(Family).equalTo("inviteCode", inviteCode).first();
-}
-
-//Parse cannot make a field unique, so we check it ourselves
-async function createUniqueInviteCode() {
-  let code = createInviteCode();
-  while (await findFamilyByInviteCode(code)) {
-    code = createInviteCode();
-  }
-  return code;
-}
-
+//the browser is not allowed to set "family" on a user, so the family is created
+//and the user is made a parent by the Cloud Code function createFamily (back4app/cloud/main.js)
 export async function createFamily(familyName) {
-  const family = new Family();
-  family.set("familyName", familyName);
-  family.set("inviteCode", await createUniqueInviteCode());
-  await family.save();
-
-  const user = Parse.User.current();
-  user.set("family", family);
-  user.set("role", "parent");
-  await user.save();
-
-  return toFamily(family);
+  const family = await Parse.Cloud.run("createFamily", { familyName });
+  await refreshCurrentUser();
+  return family;
 }
 
+//the Family row has an ACL for the family's role (set in Cloud Code), so users can only get their own family
 export async function fetchFamily(familyId) {
   const family = await new Parse.Query(Family).get(familyId);
   return toFamily(family);
@@ -72,16 +49,9 @@ export function changeMemberRole(memberId, role) {
   return Parse.Cloud.run("changeMemberRole", { memberId, role });
 }
 
+//the invite code and the limit of 20 members are checked in the Cloud Code function joinFamily (back4app/cloud/main.js)
 export async function joinFamily(inviteCode) {
-  const family = await findFamilyByInviteCode(inviteCode);
-  if (!family) {
-    throw new Error("No family with that invite code");
-  }
-
-  const user = Parse.User.current();
-  user.set("family", family);
-  user.set("role", "child");
-  await user.save();
-
-  return toFamily(family);
+  const family = await Parse.Cloud.run("joinFamily", { inviteCode });
+  await refreshCurrentUser();
+  return family;
 }

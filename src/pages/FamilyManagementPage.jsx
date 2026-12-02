@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Stack, Typography } from "@mui/material";
 import LogOutButton from "../components/LogOutButton.jsx";
 import MyRole from "../components/FamilyManagement/MyRole.jsx";
 import FamilyMemberList from "../components/FamilyManagement/FamilyMemberList.jsx";
+import InviteCode from "../components/FamilyManagement/InviteCode.jsx";
 import { getCurrentUser } from "../services/authService.js";
 import {
   fetchFamily,
@@ -42,18 +44,28 @@ export default function FamilyManagementPage() {
     return <p>Could not load the family. Try reloading the page.</p>;
 
   const me = members.find((member) => member.id === myId);
-  const otherMembers = members.filter((member) => member.id !== myId);
   //should not happen, since getFamilyMembers always includes the logged in user
   if (!me) return <p>Could not load the family members.</p>;
 
+  //the logged in user is always in members, so more than 1 means someone else has joined
+  const hasOtherMembers = members.length > 1;
+
   return (
-    <>
-      <h1>{family.familyName}</h1>
+    <Stack spacing={3}>
+      <Typography variant="h5" component="h1">
+        {family.familyName}
+      </Typography>
+      {/* the card for the logged in user, then everyone grouped by role, then the invite code */}
       <MyRole me={me} onRoleChange={handleRoleChange} />
-      <p>Invite code: {family.inviteCode}</p>
-      <FamilyMemberList members={otherMembers} />
-      {/* here until we have a navigation bar */}
+      <FamilyMemberList members={members} myId={myId} />
+      {!hasOtherMembers && (
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          No other members yet. Share the invite code to add them.
+        </Typography>
+      )}
+      <InviteCode code={family.inviteCode} />
+      {/* the only place to log out for now, since the nav bar has no menu */}
       <LogOutButton />
-    </>
+    </Stack>
   );
 }

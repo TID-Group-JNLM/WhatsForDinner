@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Navigate } from "react-router";
+import { Alert, Button } from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
 import { logOut } from "../services/authService.js";
 
 export default function LogOutButton() {
@@ -20,8 +22,17 @@ export default function LogOutButton() {
 
   return (
     <>
-      <button onClick={handleClick}>Log out</button>
-      {error && <p>{error}</p>}
+      {/* outlined and red, so it is visible but does not look like the main action of the page */}
+      <Button
+        variant="outlined"
+        color="error"
+        startIcon={<LogoutIcon />}
+        onClick={handleClick}
+        fullWidth
+      >
+        Log out
+      </Button>
+      {error && <Alert severity="error">{error}</Alert>}
     </>
   );
 }

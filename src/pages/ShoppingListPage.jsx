@@ -12,7 +12,7 @@ import { Stack, Typography, Alert } from "@mui/material";
 // The list is shared by the whole family. We fetch it again this often,
 // so ticks made by the others show up without reloading the page
 //we should fix this later by allowing live query in back4app
-const RELOAD_EVERY_MS = 15000;
+const RELOAD_EVERY_MS = 5000;
 
 function formatDate(date) {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });

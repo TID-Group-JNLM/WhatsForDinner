@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { createShoppingList } from "../../services/shoppingListService.js";
 import TextField from "../TextField.jsx";
+import {
+  getMonday,
+  addDays,
+  toDateInputValue,
+} from "../../utilities/dates.js";
 import { Stack, Typography, Button, Alert } from "@mui/material";
 
 export default function CreateShoppingListForm({ familyId, onCreate }) {
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  // Pre-fill with the current week (Monday to Sunday), like the meal plan
+  const [fromDate, setFromDate] = useState(() =>
+    toDateInputValue(getMonday(new Date())),
+  );
+  const [toDate, setToDate] = useState(() =>
+    toDateInputValue(addDays(getMonday(new Date()), 6)),
+  );
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
 

@@ -57,7 +57,7 @@ export async function suggestDish(dishId, date) {
   const user = Parse.User.current();
 
   // A child may suggest only one dish per day.
-  // A range, so a suggestion saved at another time of day is also found.
+  // Suggestions are always saved at the start of the day (see above), so equalTo finds them.
   const existingSuggestion = await new Parse.Query(DishSuggestion)
     .equalTo("user", user)
     .equalTo("date", day)

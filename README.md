@@ -15,8 +15,6 @@ npm install
 npm run dev
 ```
 
-Then open the link it prints.
-
 ## Back4App
 
 The app uses Back4App as its backend. The connection is set up in `src/services/parse.js`, and you don't need a `.env` file or any keys to run the app.

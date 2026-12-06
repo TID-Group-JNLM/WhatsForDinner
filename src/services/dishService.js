@@ -19,6 +19,7 @@ function toDishIngredient(dishIngredient) {
   const ingredient = dishIngredient.get("ingredient");
   return {
     id: dishIngredient.id,
+    dishId: dishIngredient.get("dish").id,
     name: ingredient.get("ingredientName"),
     ingredientId: ingredient.id,
     unit: ingredient.get("ingredientUnit"),
@@ -48,10 +49,21 @@ export async function fetchDish(dishId) {
   return toDish(dish);
 }
 
-export async function fetchIngredientsForDish(dishId) {
+export function fetchIngredientsForDish(dishId) {
+  return fetchIngredientsForDishes([dishId]);
+}
+
+//one request for the ingredients of many dishes, instead of one request per dish (the N+1 problem)
+
+export async function fetchIngredientsForDishes(dishIds) {
+  const dishes = dishIds.map((dishId) => Dish.createWithoutData(dishId));
   const query = new Parse.Query(DishIngredient);
-  query.equalTo("dish", Dish.createWithoutData(dishId));
+  //finds the rows whose dish is one of the given dishes
+  query.containedIn("dish", dishes);
+  //brings the ingredient (name, unit) along in the same answer, instead of a request per row
   query.include("ingredient");
+  //Parse returns at most 100 rows unless we ask for more, and many dishes can have more ingredients than that (edge case id say)
+  query.limit(1000);
   const results = await query.find();
   return results.map(toDishIngredient);
 }

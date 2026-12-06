@@ -1,7 +1,7 @@
 import Parse from "./parse.js";
 import { fetchFamilyMembers } from "./familyService.js";
 import { loadMealsFromToDate } from "./mealPlanService.js";
-import { fetchIngredientsForDish } from "./dishService.js";
+import { fetchIngredientsForDishes } from "./dishService.js";
 
 const Family = Parse.Object.extend("Family");
 const Ingredient = Parse.Object.extend("Ingredient");
@@ -102,18 +102,25 @@ export async function createShoppingList(familyId, fromDate, toDate) {
   const membersNr = members.length;
   const factor = membersNr / RECIPE_SERVINGS; // What factor to multiply the recipe with to get right amount for the family
 
-  const ingredientLists = await Promise.all( // Running fetchIngredientsForDish in parallell for speed.
-    dishEntries.map((entry) => fetchIngredientsForDish(entry.dish.id)),
-  );
-  const totals = {};
-  for (const dishIngredients of ingredientLists) {
-    for (const ingredientRow of dishIngredients) {
-      if (totals[ingredientRow.ingredientId] === undefined) {
-        totals[ingredientRow.ingredientId] = 0;
-      }
-      totals[ingredientRow.ingredientId] =
-        totals[ingredientRow.ingredientId] + ingredientRow.amount * factor;
+  // How many times each dish is planned, e.g. pasta on Monday and Thursday counts 2
+  const timesPlanned = {};
+  for (const entry of dishEntries) {
+    if (timesPlanned[entry.dish.id] === undefined) {
+      timesPlanned[entry.dish.id] = 0;
     }
+    timesPlanned[entry.dish.id] = timesPlanned[entry.dish.id] + 1;
+  }
+
+  // Each dish's ingredients come back once, so they are multiplied by timesPlanned
+  const ingredientRows = await fetchIngredientsForDishes(Object.keys(timesPlanned));
+  const totals = {};
+  for (const ingredientRow of ingredientRows) {
+    if (totals[ingredientRow.ingredientId] === undefined) {
+      totals[ingredientRow.ingredientId] = 0;
+    }
+    totals[ingredientRow.ingredientId] =
+      totals[ingredientRow.ingredientId] +
+      ingredientRow.amount * factor * timesPlanned[ingredientRow.dishId];
   }
 
   const newShoppingList = new ShoppingList();

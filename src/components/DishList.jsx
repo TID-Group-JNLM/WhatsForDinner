@@ -35,26 +35,37 @@ export default function DishList({ familyId }) {
     load();
   }, [familyId]);
 
+  //only fetches. The status is set in handleToggle, when the user picks an ingredient
   useEffect(() => {
-    if (selectedIds.length === 0) {
-      setMatchingIds(null);
-      setFilterStatus("ready");
-      return;
-    }
-    setFilterStatus("loading");
+    if (selectedIds.length === 0) return;
+    //set to true when the ingredients change again, so an answer for an older
+    //search that arrives late is thrown away and cannot replace the newer one
+    let stopped = false;
     fetchDishIdsWithAllIngredients(selectedIds)
       .then((result) => {
+        if (stopped) return;
         setMatchingIds(result);
         setFilterStatus("ready");
       })
-      .catch(() => setFilterStatus("failed"));
+      .catch(() => {
+        if (!stopped) setFilterStatus("failed");
+      });
+    return () => {
+      stopped = true;
+    };
   }, [selectedIds]);
 
   function handleToggle(id) {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((each) => each !== id));
+    const newIds = selectedIds.includes(id)
+      ? selectedIds.filter((each) => each !== id)
+      : [...selectedIds, id];
+    setSelectedIds(newIds);
+    if (newIds.length === 0) {
+      //no filter, so all dishes are shown
+      setMatchingIds(null);
+      setFilterStatus("ready");
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setFilterStatus("loading");
     }
   }
 

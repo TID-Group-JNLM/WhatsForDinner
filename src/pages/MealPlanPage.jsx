@@ -32,7 +32,6 @@ export default function MealPlanPage() {
   //RequireLogin in App.jsx makes sure there is a user with a family here
   const { familyId, role } = getCurrentUser();
   //Hiding buttons from children is only for usability
-  //Who may change the plan must still be enforced on the server
   const isParent = role === "parent";
 
   const { weekStart, days, showPreviousWeek, showNextWeek } = useWeek();

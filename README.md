@@ -1,15 +1,12 @@
-# Hi team
+# What's for Dinner
 
-I have created the basic setup for our webapp.
-Right now it is a cleaned up React app (made with Vite, plain JavaScript) and I have connected it to Back4App and set it up with github pages.
-You can find the webpage right here:
-https://tid-group-jnlm.github.io/WhatsForDinner/
+Live app: https://tid-group-jnlm.github.io/WhatsForDinner/
 
-I also added a favicon :-))
+The live app is built from the `development` branch, which is the main branch of this repo. Every push to `development` deploys it automatically to GitHub Pages.
 
-## Get it running
+## Run it locally
 
-You need Node 20, 22 or 24. Check with `node --version`.
+You need Node 20, 22 or 24.
 
 ```
 git clone https://github.com/TID-Group-JNLM/WhatsForDinner.git
@@ -18,17 +15,8 @@ npm install
 npm run dev
 ```
 
-Then open the link it prints (normally http://localhost:5173/).
-
-## Before your first commit
-
-Check that `git config user.email` shows an email your GitHub account knows. And only ONE email
-Otherwise your commits are not linked to you.
-
 ## Back4App
 
-We share one Back4App app. The connection is set up in `src/main.jsx`, so you don't have to do anything to use it.
+The app uses Back4App as its backend. The connection is set up in `src/services/parse.js`, and you don't need a `.env` file or any keys to run the app.
 
-Send me the email you use for Back4App and i will add you so you can see the database in the dashboard.
-
-Important: never put the Master key in the code or in this repo! :-)))
+The Cloud Code is in `back4app/cloud/main.js` and is already deployed. To deploy it again, use the Back4App `b4a` CLI with an account key that has access to the app, and run `b4a deploy` from the `back4app` folder.
